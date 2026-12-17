@@ -24,7 +24,7 @@ jobs:
           set -euo pipefail
           missing=()
           for p in build-essential binutils pkg-config libglib2.0-dev libicu-dev gettext locales jq ghostscript git; do
-            status=$(dpkg-query --admindir "$native_work/root/var/lib/dpkg" -W -f='${Status}' "$p" 2>/dev/null || true)
+            status=$(dpkg-query -W -f='${Status}' "$p" 2>/dev/null || true)
             [[ "$status" == 'install ok installed' ]] || missing+=("$p")
           done
           if ((${#missing[@]})); then
