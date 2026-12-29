@@ -9,7 +9,7 @@
 
 ## Existing computational model
 
-Resource-owned proleptic Gregorian arithmetic across the representable civil-date domain; locale-sensitive formatting remains ICU/CLDR-backed.
+Resource-owned proleptic Gregorian arithmetic across the representable civil-date domain; the module formats the calculated date directly.
 
 ## Meaning and historical fidelity
 
@@ -36,3 +36,7 @@ This description is derived from the existing Common resource definition, Calend
 ## Source copy status
 
 The initial extraction copied the model-specific implementation and required helpers into this repository. The current build uses the provider-specific implementation and authoritative Common submodule; the copy results below remain historical evidence. Its behaviour was compared with the original Common 1.19.78 provider; this adds copy-regression evidence, not a new independent historical audit. See [source provenance](../SOURCE.md) and [validation results](../VALIDATION-RESULTS.json). The original Common implementation remains in place.
+
+## Display and dependencies
+
+The module uses its own calculated fields for all five display formats. It uses GLib and the system C library, with no ICU build or runtime requirement. Month and era data are part of the provider. English is the fallback for calendar-specific names without a matching translation.

@@ -10,8 +10,7 @@
   "mode": "CALENDAR_CALENDAR_MODE_GREGORIAN",
   "family": "native",
   "build_dependencies": [
-    "glib-2.0",
-    "icu-i18n"
+    "glib-2.0"
   ],
   "upstream_repository": "Infiltrator-Projects/Libraries",
   "upstream_revision": "8d60662114e3052380f6f88ad3cacd9732ae7131",
@@ -126,58 +125,6 @@
       "selected_definitions": []
     },
     {
-      "path": "src/calendars/engine/icu-calendar.cpp",
-      "source_path": "resources/temporal/src/calendars/engine/icu-calendar.c",
-      "source_sha256": "48e753f455c0147fe6ab0522ae3a157ac4a9b77a8e0e618d6db1dd53dcf0aaa4",
-      "selected_definitions": [
-        "ICU_MAX_DAY_OFFSET",
-        "ICU_MIN_DAY_OFFSET",
-        "MILLISECONDS_PER_DAY",
-        "PROLEPTIC_GREGORIAN_CUTOVER",
-        "calendar_icu_format",
-        "jdn_to_udate",
-        "make_icu_locale",
-        "open_icu_calendar",
-        "pattern_for_part",
-        "utc_zone",
-        "utf16_to_utf8"
-      ],
-      "cpp_port_note": "Migrated C file to native C++20 with explicit allocation pointer conversions; baseline original retained in source_path/source_sha256"
-    },
-    {
-      "path": "src/calendars/engine/icu-calendar.h",
-      "source_path": "resources/temporal/src/calendars/engine/icu-calendar.h",
-      "source_sha256": "70db993a445e6521412efae706a76b480d01ed0a9f9d7cb328ad7737464dab0c",
-      "copied_sha256": "70db993a445e6521412efae706a76b480d01ed0a9f9d7cb328ad7737464dab0c",
-      "selected_definitions": []
-    },
-    {
-      "path": "common/calendar-tools/icu-compat-bridge.c",
-      "source_path": "resources/temporal/src/calendars/engine/icu-compat-bridge.c",
-      "source_sha256": "db4cfffe976993833e512669f4d537785aeb67b022d434ddcd0f3b89e4342dee",
-      "copied_sha256": "a28f70f11a069edcdd5136e30a04a62b69c06dfb1eca26b5036adf9fa42d9f0d",
-      "selected_definitions": [
-        "bridge_once",
-        "close_bridge_modules",
-        "get_bridge",
-        "initialise_bridge",
-        "initialise_bridge_windows",
-        "load_symbol",
-        "set_missing",
-        "try_icu_major",
-        "u_strFromUTF8",
-        "u_strToUTF8",
-        "ucal_close",
-        "ucal_open",
-        "ucal_setGregorianChange",
-        "udat_close",
-        "udat_format",
-        "udat_open",
-        "udat_setCalendar",
-        "uloc_setKeywordValue"
-      ]
-    },
-    {
       "path": "src/provider.c",
       "source_path": "resources/temporal/src/calendars/gregorian.c",
       "source_sha256": "72359b41f2066dfcc864d90377a4c890cfd1cfaa3d656ab9c649d0244887d4a9",
@@ -196,16 +143,6 @@
         "provider_period_start",
         "set_signed_year",
         "signed_year"
-      ]
-    },
-    {
-      "path": "src/calendars/resource-format.h",
-      "source_path": "resources/temporal/src/calendars/resource-format.h",
-      "source_sha256": "058c3e12be98778721d5823ffed2cdde8f8f9c1e96dafd918879025aded9af87",
-      "copied_sha256": "3b8bdd30af58ba71770797f947d83ce50fc51bcba4718600dc0e53390d2c992b",
-      "selected_definitions": [
-        "resource_format_icu",
-        "resource_format_part"
       ]
     },
     {

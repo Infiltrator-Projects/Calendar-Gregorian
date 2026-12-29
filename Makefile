@@ -12,10 +12,10 @@ COMMON_REVISION := 40229eeab44333eb49039826aca43e6e70e5259b
 COMMON_VERSION := 1.19.98
 COMMON_BUILD_DIR := $(abspath $(BUILD_DIR))/common
 COMMON_ARCHIVE := $(COMMON_BUILD_DIR)/libinfiltratr-common.a
-DEPENDENCIES := glib-2.0 icu-i18n
+DEPENDENCIES := glib-2.0
 C_SOURCES := $(shell find src -type f -name '*.c' | LC_ALL=C sort)
 CXX_SOURCES := $(shell find src -type f -name '*.cpp' | LC_ALL=C sort)
-C_OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/obj/%.o,$(C_SOURCES)) $(BUILD_DIR)/obj/icu-compat-bridge.o
+C_OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/obj/%.o,$(C_SOURCES))
 CXX_OBJECTS := $(patsubst src/%.cpp,$(BUILD_DIR)/obj/%.o,$(CXX_SOURCES))
 TARGET := $(BUILD_DIR)/$(RESOURCE_NAME).so
 TARGET_STAMP := $(BUILD_DIR)/.provider-built
@@ -23,7 +23,7 @@ DEP_CFLAGS := $(shell $(PKG_CONFIG) --cflags $(DEPENDENCIES))
 DEP_LIBS := $(shell $(PKG_CONFIG) --libs glib-2.0)
 CPPFLAGS += -I$(COMMON_DIR)/include -Iinclude -Isrc -Isrc/support -Isrc/calendars -Isrc/calendars/engine \
     -include include/provider-config.h -DGETTEXT_PACKAGE=\"infiltrator-temporal-resources\" \
-    -DU_DISABLE_RENAMING=1 -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_74 \
+    -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_74 \
     -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_74
 CFLAGS ?= -O2 -g
 CFLAGS += -std=c11 -fPIC -fvisibility=hidden -ffunction-sections -fdata-sections \
@@ -41,9 +41,6 @@ $(COMMON_ARCHIVE): Makefile | common-check
 	@mkdir -p "$(COMMON_BUILD_DIR)"
 	$(MAKE) -C "$(COMMON_DIR)" CC="$(CC)" BUILD_DIR="$(COMMON_BUILD_DIR)" CFLAGS="$(CFLAGS) -Wno-missing-profile" all
 $(BUILD_DIR)/obj/%.o: src/%.c Makefile | common-check
-	@mkdir -p "$(@D)"
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(DEP_CFLAGS) -MMD -MP -c "$<" -o "$@"
-$(BUILD_DIR)/obj/icu-compat-bridge.o: $(COMMON_DIR)/calendar-tools/icu-compat-bridge.c Makefile | common-check
 	@mkdir -p "$(@D)"
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(DEP_CFLAGS) -MMD -MP -c "$<" -o "$@"
 $(BUILD_DIR)/obj/%.o: src/%.cpp Makefile | common-check

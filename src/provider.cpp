@@ -6,14 +6,15 @@
 #include <infiltratr/arithmetic.h>
 #include <infiltratr/core.h>
 #include <infiltratr/temporal_calendar.h>
+#ifndef _WIN32
+#include <langinfo.h>
+#endif
 
 #include <glib.h>
 #include <stdint.h>
 #include <string.h>
 
 #include "calendar-types.h"
-#include "icu-calendar.h"
-#include "resource-format.h"
 #include "integer-math.h"
 #include "julian-day.h"
 
@@ -56,8 +57,7 @@ fields_to_jdn(const InfiltratrTemporalCalendarFields *fields)
         signed_year(fields), fields->month, fields->day);
 }
 
-/* The ICU-backed formatter and the arithmetic callbacks share this
- * UTC-noon domain. Reject before narrowing extreme JDNs into civil fields. */
+/* Keep the established conversion limits on all operations. */
 static bool provider_jdn_supported(int64_t jdn)
 {
     return jdn >= INT64_C(2440588) - INT64_C(100000000) &&
@@ -92,11 +92,46 @@ provider_format(const InfiltratrTemporalCalendarProvider *provider,
                 size_t capacity,
                 size_t *length)
 {
-    InfiltratrTemporalCalendarFields checked;
-    if (!provider_fields(provider, jdn, &checked))
-        return false;
-    return resource_format_icu(
-        CALENDAR_CALENDAR_MODE_GREGORIAN, "gregorian", jdn, part, buffer, capacity, length);
+    // Format the very same fields used for conversion and navigation.
+    InfiltratrTemporalCalendarFields date;
+    if (!buffer || capacity == 0U || part < INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY ||
+        part > INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL ||
+        !provider_fields(provider, jdn, &date)) return false;
+    static const char *const months[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+    if (date.month < 1 || (size_t)date.month > G_N_ELEMENTS(months)) return false;
+    const int w = (int)((jdn % 7 + 7) % 7);
+    static const char *const days[] = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+    const char *weekday = days[w];
+    const char *month = months[date.month - 1];
+#ifndef _WIN32
+    const char *day_name = nl_langinfo((nl_item)(DAY_1 + ((w + 1) % 7)));
+    if (day_name && *day_name && g_utf8_validate(day_name, -1, NULL)) weekday = day_name;
+    const char *month_name = nl_langinfo((nl_item)(MON_1 + date.month - 1));
+    if (month_name && *month_name && g_utf8_validate(month_name, -1, NULL)) month = month_name;
+#endif
+    char year[96];
+    const char *prefix = date.auxiliary == 0 ? "BCE " : "";
+    g_snprintf(year, sizeof year, "%s%s%" G_GINT64_FORMAT, prefix, "", (gint64)date.year);
+    gchar *result = NULL;
+    switch (part) {
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY: result = g_strdup_printf("%d", date.day); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_MONTH: result = g_strdup(month); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_YEAR: result = g_strdup(year); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_SHORT:
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL: {
+        const gboolean full = part == INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL;
+        result = g_strdup_printf("%s%s%d %s %s%s", full ? weekday : "", full ? ", " : "",
+                                 date.day, month, year, "");
+        break;
+    }
+    default: return false;
+    }
+    const size_t size = strlen(result);
+    if (size >= capacity) { g_free(result); return false; }
+    memcpy(buffer, result, size + 1U);
+    if (length) *length = size;
+    g_free(result);
+    return true;
 }
 
 static bool
