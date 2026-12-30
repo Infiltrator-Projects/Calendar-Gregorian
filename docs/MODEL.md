@@ -1,6 +1,6 @@
 # Gregorian Calendar · model
 
-[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
+[Reference manual, reconstruction and verification (PDF)](GUIDE.pdf)
 
 Pope Gregory XIII’s 1582 reform brought the calendar’s spring equinox back towards its ecclesiastical date. Ten dates disappeared in the first adopting countries. Other jurisdictions changed later. An archivist must know whether a date is Old Style, New Style or a modern conversion. The arithmetic here is proleptic, so even 10 October 1582 has a result.
 

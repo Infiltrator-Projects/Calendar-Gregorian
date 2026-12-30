@@ -2,11 +2,8 @@
 
 Pope Gregory XIII’s 1582 reform brought the calendar’s spring equinox back towards its ecclesiastical date. Ten dates disappeared in the first adopting countries. Other jurisdictions changed later. An archivist must know whether a date is Old Style, New Style or a modern conversion. The arithmetic here is proleptic, so even 10 October 1582 has a result.
 
-The InfiltratorOS calendar resource `gregorian` implements the [Gregorian Calendar reference](docs/reference/README.md). The reference covers the selected historical convention, calculations, numerical limits, worked examples, vocabulary, public interface and sources.
+The InfiltratorOS calendar resource `gregorian` implements the rules in the [Gregorian Calendar manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure, tests and sources.
 
-- [Offline reconstruction and independent testing](docs/reference/REBUILD.md)
-- [Feature and evidence register](docs/reference/COVERAGE.md)
-- [Illustrated reading guide](docs/GUIDE.pdf)
 - [Source history](SOURCE.md)
 
 ## Build and verify
