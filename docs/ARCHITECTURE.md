@@ -1,3 +1,5 @@
+> Historical notes for the previous implementation at `b77790ef285d`. See the [current design](../README.md#design).
+
 # Gregorian Calendar — provider architecture and Common integration
 
 Calendar-Gregorian owns its executable chronology provider, Gregorian-specific presentation,

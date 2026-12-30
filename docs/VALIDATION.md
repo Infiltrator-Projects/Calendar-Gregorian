@@ -1,3 +1,5 @@
+> Historical notes for the previous implementation at `b77790ef285d`. See the [current build and test](../README.md#build-and-test).
+
 # Gregorian Calendar — copy validation
 
 ## Historical extraction checks (Common 1.19.78)

@@ -1,55 +1,28 @@
 # Gregorian Calendar
 
-**Resource:** `Calendar-Gregorian` · **Kind:** Calendar · **Stable ID:** `gregorian` · **Compiled file:** `Gregorian Calendar.so`
+InfiltratorOS calendar provider `gregorian` for the version 1 temporal API.
 
-Gregorian civil arithmetic. This project represents one independently installable InfiltratorOS calendar resource. The calendar converts and presents dates according to its own rules; it is not a standalone desktop app.
+Proleptic Gregorian rules are applied before historical local adoption; regional Julian-to-Gregorian changeover dates are not reconstructed.
 
-**Historical scope/accuracy:** Proleptic Gregorian rules are applied before historical local adoption; regional Julian-to-Gregorian changeover dates are not reconstructed.
+## Build and test
 
-## Implementation contract
+Use a recursive checkout, GCC with C++20 support, GNU Make, Bash and binutils. The pinned Common checkout provides the public headers and fixture runner.
 
-- **Model:** Resource-owned proleptic Gregorian arithmetic across the representable civil-date domain; locale-sensitive formatting remains ICU/CLDR-backed.
-- **Historical scope:** Before local adoption is proleptic; country-specific changeover is not modeled
-- **Resource identity:** `gregorian` in validated versioned module metadata; the human-readable filename is not the identity.
-- **Install location:** `/System/Resources/Calendars/Gregorian Calendar.so` (case-sensitive).
-- **Consumers:** InfiltratorOS Calendar, Files, System Settings and other clients through Common's temporal-resource API.
+    make -j2
+    make check
+    make sanitise
+    make benchmark BASELINE="/absolute/path/to/previous/Gregorian Calendar.so"
 
-## Current project status
+The portable build produces `build/Gregorian Calendar.so`. The benchmark reports median thread CPU time over seven alternating runs per implementation. Each run uses the same 4,096 inputs.
 
-**Independent source, native installation and releases.** This repository contains the implementation of `gregorian`, the supporting code it needs, a one-provider `Makefile` and focused regression fixtures. The initial extraction was based on Common 1.19.78 at `8d60662114e3`; current builds use the authoritative Common submodule pinned by the Makefile.
+## Design
 
-Run `make` to produce `build/Gregorian Calendar.so` and `make check` to run this provider's checks. Builds require the pinned authoritative Common submodule; no copied Common source or Python runtime is required. Independent releases now provide a portable amd64 Debian package, a small hardware-native network installer; GitHub supplies the automatic tag source ZIP. The original Common source is retained.
+`src/model.hpp` defines the supported range, conversion from Julian day numbers and navigation. `src/display.hpp` handles all five display parts. `src/provider.cpp` checks ABI arguments and commits outputs only on success. The exported resource and provider tables are immutable. The formatter uses a bounded stack buffer and the caller owns the final text.
 
-See [source provenance and build details](SOURCE.md), [source manifest](SOURCE-MANIFEST.json) and [recorded validation](VALIDATION-RESULTS.json).
+The regression suite keeps the earlier reference and accuracy vectors. It also checks both date limits, all days in a continuous modern interval, period transitions, zero moves, UTF-8 byte lengths and failed writes. The expected labels in the ABI checks come from the prior release.
 
-## Documents
+## Packaging
 
-- [Model and fidelity](docs/MODEL.md)
-- [Architecture and ownership](docs/ARCHITECTURE.md)
-- [Validation requirements](docs/VALIDATION.md)
-- [Migration roadmap](docs/ROADMAP.md)
-- [Documentation index](docs/README.md)
+`make deb` builds the portable Debian package. `make native-deb` uses profile feedback on the build machine. Both keep the existing module path `/System/Resources/Calendars/Gregorian Calendar.so` and ship the existing guide. Branch checks run in isolated installation roots. Only main can publish a release.
 
-## Authoritative references
-
-- [Common temporal resource source](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Resource build definition](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Chronology and time model contracts](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Runtime provider contract](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Independent forensic audit
-
-See [audit findings](docs/FORENSIC-AUDIT.md) for corrections, numerical-model limits and unresolved authority disagreements. A successful build is not a historical-accuracy certificate.
-
-## Release and installation
-
-Run `make release` to qualify and create exactly two uploaded assets in `dist/`: a portable amd64 `.deb` and a text-only `-native-installer.run`. Linux releases are built and installed by GitHub Actions before publication.
-
-Run the downloaded `.run --profile aggressive` as an ordinary user. It provisions missing build prerequisites, compiles for the local CPU with `-O3`, LTO and measured two-pass PGO, checks the final module, then installs a native Debian package through sudo. InfiltratorOS invokes `--profile aggressive --system-package-mode` from its serialized installation worker. `--build-only --output DIRECTORY` qualifies a native package without installing it.
-
-Each package owns only this provider and its passive documentation. Its `Replaces` declaration transfers this module from `infiltrator-calendar-resources` on existing machines; other modules and Common source remain intact. Native package versions use `+native1` so a same-version generic package does not replace a local optimized build. See [packaging details](docs/PACKAGING.md).
-
-## User documentation
-
-The installed component owns only its native `.so` and `Calendar-Gregorian.pdf`. The consolidated [user-guide source](docs/GUIDE.json) is maintained independently of build and qualification records. The pinned Common renderer generates the complete PDF from the structured guide.
+See [the calendar model](docs/MODEL.md) and [source provenance](SOURCE.md). Earlier validation and forensic records are historical.

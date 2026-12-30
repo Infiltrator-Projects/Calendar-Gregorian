@@ -1,3 +1,5 @@
+> Historical notes for the previous implementation at `b77790ef285d`. See the [current packaging](../README.md#packaging).
+
 # Gregorian Calendar packaging
 
 Version: `VERSION`. Package: `infiltrator-calendar-gregorian`.
