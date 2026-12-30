@@ -18,6 +18,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           submodules: false
+      - name: Detach any stale interface checkout on a reused runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -e common/.git ]]; then git submodule deinit -- common; fi
       - name: Check native C++ build tools
         shell: bash
         run: |
