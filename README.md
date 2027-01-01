@@ -23,3 +23,7 @@ The portable resource is `build/Gregorian Calendar.so`. Use `make deb` in a clea
 ## Model boundary
 
 No jurisdiction switch, ecclesiastical computus, timezone or regional New Year override. Crossing from 1 BCE to 1 CE consumes one year. A conversion that subtracts one directly from the displayed year will fail this example.
+
+## Installed files
+
+The portable and native packages install `/System/Libraries/Calendars/Gregorian.so` and `/System/Resources/Manuals/Calendars/Gregorian.pdf`. The package identifier remains `calendar-gregorian`.
